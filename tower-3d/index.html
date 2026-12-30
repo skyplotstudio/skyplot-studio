@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower 3D floor explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1b24;--panel:#16262f;--ink:#eef2f4;--mute:#9fb0ba;--acc:#ff8a3d;--slab:#cfc9bf;--glass:#2c4f68}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+header{max-width:1240px;margin:0 auto;padding:20px 16px 4px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:0;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.view{height:62vh}}
+.view{position:relative;height:min(74vh,720px);min-height:420px;perspective:2200px;perspective-origin:50% 30%;overflow:hidden;border-radius:14px;
+ background:radial-gradient(120% 80% at 50% 0%,#1d3442 0%,#0f1b24 70%);touch-action:pan-y;cursor:grab;user-select:none}
+.view:active{cursor:grabbing}
+.scene,.fl,.ground{position:absolute;transform-style:preserve-3d}
+.scene{left:50%;top:50%;width:0;height:0}
+.fl{left:0;top:0}
+.anim .fl{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.f{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .5s}
+.fl.up .f{opacity:.16}
+.top{width:var(--W);height:var(--D);transform:translateZ(var(--H));background:var(--slab)}
+.top img{width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
+.fl.sel .top{outline:3px solid var(--acc)}
+.fl.sel .top img{opacity:1}
+.s,.n{width:var(--W);height:var(--H)}
+.s{transform:translate3d(0,var(--D),0) rotateX(90deg)}
+.n{transform:rotateX(90deg)}
+.w,.e{width:var(--H);height:var(--D)}
+.w{transform:rotateY(-90deg)}
+.e{transform:translate3d(var(--W),0,0) rotateY(-90deg)}
+.s,.n{background:linear-gradient(to bottom,#8d8a84 0 11%,transparent 11% 86%,#b8b3aa 86%),repeating-linear-gradient(to right,var(--glass) 0 calc(var(--K) * 3.6),#a9c1d1 calc(var(--K) * 3.6) calc(var(--K) * 4))}
+.w,.e{background:linear-gradient(to right,#8d8a84 0 11%,transparent 11% 86%,#b8b3aa 86%),repeating-linear-gradient(to bottom,#365c77 0 calc(var(--K) * 3.6),#a9c1d1 calc(var(--K) * 3.6) calc(var(--K) * 4))}
+.core{position:absolute;left:calc(var(--K) * 52);width:calc(var(--K) * 24);top:0;bottom:0;background:linear-gradient(to bottom,#8d8a84 0 11%,#c2bdb4 11%)}
+.stilt .s,.stilt .n{background:linear-gradient(to bottom,#8d8a84 0 8%,transparent 8%),repeating-linear-gradient(to right,#bdb7ad 0 calc(var(--K) * 2),#13222c calc(var(--K) * 2) calc(var(--K) * 13))}
+.stilt .w,.stilt .e{background:linear-gradient(to right,#8d8a84 0 8%,transparent 8%),repeating-linear-gradient(to bottom,#bdb7ad 0 calc(var(--K) * 2),#13222c calc(var(--K) * 2) calc(var(--K) * 18))}
+.roof .s,.roof .n,.roof .w,.roof .e{background:#d8d3ca}
+.roof .s,.roof .n{height:calc(var(--K) * 3.5)}.roof .w,.roof .e{width:calc(var(--K) * 3.5)}.roof .top{transform:translateZ(calc(var(--K) * 3.5))}
+.roof .top{background:repeating-linear-gradient(45deg,#d3cec4 0 6px,#c9c3b8 6px 12px)}
+.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);font-weight:800;font-size:calc(var(--K) * 4);color:#fff;text-shadow:0 1px 2px #000a}
+.fl.sel .tag{color:var(--acc)}
+.ground{width:calc(var(--K) * 230);height:calc(var(--K) * 130);left:calc(var(--K) * -51);top:calc(var(--K) * -45);transform:translateZ(-1px);border-radius:8px;
+ background:linear-gradient(to bottom,transparent 0 70%,#5b6670 70% 86%,transparent 86%),radial-gradient(circle at 20% 30%,#3f6b4a 0 6%,transparent 6.5%),radial-gradient(circle at 80% 25%,#3f6b4a 0 5%,transparent 5.5%),#2c4a3a}
+.hint{position:absolute;left:12px;top:12px;margin:0;font-size:14px;color:var(--mute);background:#0f1b24cc;padding:6px 10px;border-radius:8px;pointer-events:none}
+.turn{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+button{font:inherit;color:var(--ink);background:#223845;border:1px solid #33505f;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{background:#2b4757}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1a1006;font-weight:800}
+aside{background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+aside h2{margin:0;font-size:28px;line-height:1.1}
+aside .sub{margin:0;color:var(--mute)}
+.floors{display:flex;flex-wrap:wrap;gap:6px}
+.plan{background:#fff;border-radius:10px;padding:6px}
+.plan img{width:100%;display:block}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.units li{background:#1d323d;border-radius:10px;padding:10px 12px}
+.units b{display:block;font-size:20px}
+.units span{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(prefers-reduced-motion:reduce){.fl,.f,.top img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Tap a floor to open the tower</h1>
+ <p>13 storeys: stilt parking + 12 typical floors, 2 × 3 BHK per floor</p>
+</header>
+<main>
+ <section class="view" id="view" aria-label="3D tower model">
+  <div class="scene" id="scene"></div>
+  <p class="hint">Drag to turn · tap a floor to open it</p>
+  <div class="turn">
+   <button id="left" aria-label="Turn left">◀</button>
+   <button id="right" aria-label="Turn right">▶</button>
+   <button id="close">Close floor</button>
+  </div>
+ </section>
+ <aside>
+  <div>
+   <h2 id="ftitle">Floor 8</h2>
+   <p class="sub" id="fsub">Typical floor · Units 8A and 8B</p>
+  </div>
+  <div class="floors" id="floors" role="group" aria-label="Choose a floor"></div>
+  <div class="plan"><img id="fplan" alt="Floor plan of the selected floor" src="plate.svg"></div>
+  <ul class="units" id="funits"></ul>
+  <p class="note">Concept sample by <a href="../" style="color:var(--acc)">Skyplot Studio</a> on a typical site. Not for construction; dimensions in feet.</p>
+ </aside>
+</main>
+<script>
+{
+const TYP = 12, view = document.getElementById('view'), scene = document.getElementById('scene');
+const stiltSvg = (() => {
+  const r = (x, y, w, h, f, s = '#1d2733', sw = 0.4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+  const t = (x, y, s, z, w = 700) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" text-anchor="middle" dominant-baseline="middle" fill="#1d2733" font-family="Liberation Sans,Arial,sans-serif">${s}</text>`;
+  let o = r(-0.6, -0.6, 129.2, 41.2, '#fff', 'none') + r(0, 0, 52, 40, '#eceae6') + r(76, 0, 52, 40, '#eceae6');
+  let n = 0;
+  for (const x0 of [0, 83]) for (let b = 0; b < 5; b++) { n++; const x = x0 + b * 9; o += r(x, 0, 9, 18, '#f7f5f1', '#1d2733', 0.25) + t(x + 4.5, 9, 'P' + n, 1.6); }
+  o += r(0, 18, 52, 22, '#d9dbde', 'none') + r(76, 18, 52, 22, '#d9dbde', 'none');
+  o += t(26, 29, 'DRIVE AISLE 22\'0"', 1.5) + t(102, 29, 'DRIVE AISLE 22\'0"', 1.5);
+  o += t(26, 34, '→ →', 2, 400) + t(102, 34, '← ←', 2, 400);
+  o += r(52, 0, 8, 8, '#e4e4ea') + r(60, 0, 8, 8, '#e4e4ea') + r(68, 0, 8, 8, '#e4e4ea') + t(56, 4, 'LIFT 1', 0.9) + t(64, 4, 'LIFT 2', 0.9) + t(72, 4, 'SHAFT', 0.9);
+  o += r(52, 8, 24, 18, '#fbf3e2') + t(64, 15.5, 'ENTRANCE LOBBY', 1.3) + t(64, 17.5, "24'0\" × 18'0\"", 0.9, 400);
+  o += r(52, 26, 24, 14, '#e4e4ea') + t(64, 33, 'STAIRCASE', 1.1);
+  for (const x of [0, 13, 26, 39, 51, 77, 89, 102, 115, 127]) for (const y of [0, 18, 39]) o += r(x, y, 1, 1, '#1d2733', 'none');
+  o += r(0, 0, 128, 40, 'none', '#1d2733', 1) + t(64, 42.6, '', 1);
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.6 -0.6 129.2 41.2">${o}</svg>`);
+})();
+const floors = [{ id: 'G', i: 0, kind: 'stilt' }, ...Array.from({ length: TYP }, (_, k) => ({ id: String(k + 1), i: k + 1, kind: 'typ' }))];
+let sel = 8, rz = -28, rx = 60;
+
+const face = c => `<div class="f ${c}">${c === 's' || c === 'n' ? '<div class="core"></div>' : ''}</div>`;
+const floorHtml = fl => `<div class="fl ${fl.kind === 'stilt' ? 'stilt' : ''}" data-i="${fl.i}" style="--i:${fl.i}">
+  <div class="f top"><img alt="" src="${fl.kind === 'stilt' ? stiltSvg : 'plate.svg'}"></div>
+  ${face('n')}${face('w')}${fl.kind === 'stilt' ? face('s').replace('<div class="core"></div>', '') : face('s')}
+  <div class="f e"></div></div>`;
+scene.innerHTML = '<div class="ground"></div>' + floors.map(floorHtml).join('') +
+  `<div class="fl roof" id="roof" style="--i:${TYP + 1}"><div class="f top"></div>${face('n')}${face('w')}${face('s')}<div class="f e"></div></div>`;
+const els = [...scene.querySelectorAll('.fl[data-i]')];
+
+const nav = document.getElementById('floors');
+nav.innerHTML = floors.map(f => `<button data-i="${f.i}" aria-pressed="false" aria-label="${f.i ? 'Floor ' + f.id : 'Ground floor'}">${f.id}</button>`).join('');
+
+function size() {
+  const w = view.clientWidth, h = view.clientHeight;
+  const K = Math.max(1.4, Math.min(w / 230, h / 260));
+  scene.style.setProperty('--K', K + 'px');
+  scene.style.setProperty('--W', 128 * K + 'px');
+  scene.style.setProperty('--D', 40 * K + 'px');
+  scene.style.setProperty('--H', 10 * K + 'px');
+  scene.dataset.k = K;
+  place();
+}
+function place() {
+  const K = +scene.dataset.k, tot = 10 * K * (TYP + 1);
+  const H = 10 * K, LIFT = 5.5 * H, lift = sel !== null && sel < TYP ? LIFT : 0;
+  for (const e of scene.querySelectorAll('.fl')) {
+    const i = e.id === 'roof' ? TYP + 1 : +e.dataset.i;
+    e.style.transform = `translateZ(${i * H + (sel !== null && i > sel ? LIFT : 0)}px)`;
+  }
+  scene.style.transform = `rotateX(${rx}deg) translateZ(${-(tot + lift) / 2}px) rotateZ(${rz}deg) translate3d(${-64 * K}px,${-20 * K}px,0)`;
+}
+const units = n => [
+  ['Unit ' + n + 'A', '3 BHK + dress', 'West end · 2,080 sq ft built-up · approx. 1,780 sq ft carpet'],
+  ['Unit ' + n + 'B', '3 BHK + dress', 'East end · 2,080 sq ft built-up · approx. 1,780 sq ft carpet'],
+];
+function select(i) {
+  sel = i;
+  place();
+  els.forEach(e => { const k = +e.dataset.i; e.classList.toggle('sel', k === i); e.classList.toggle('up', i !== null && k > i); });
+  document.getElementById('roof').classList.toggle('up', i !== null);
+  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+  const title = document.getElementById('ftitle'), sub = document.getElementById('fsub'), plan = document.getElementById('fplan'), list = document.getElementById('funits');
+  if (i === null) {
+    title.textContent = 'Whole tower';
+    sub.textContent = 'Tap a floor in the model or pick one below';
+    plan.src = 'plate.svg';
+    list.innerHTML = [['24 apartments', '12 floors × 2'], ['10 car bays', 'stilt level'], ['2 lifts', 'plus fire stair']].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+    return;
+  }
+  if (i === 0) {
+    title.textContent = 'Ground floor';
+    sub.textContent = 'Stilt parking and entrance lobby';
+    plan.src = stiltSvg;
+    list.innerHTML = [['10 car bays', "9'0\" × 18'0\" each"], ['Entrance lobby', "24'0\" × 18'0\""], ['22\' drive aisle', 'both wings']].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
+    return;
+  }
+  title.textContent = 'Floor ' + i;
+  sub.textContent = `Typical floor · Units ${i}A and ${i}B`;
+  plan.src = 'plate.svg';
+  list.innerHTML = units(i).map(([a, b, c]) => `<li><b>${a}</b><span>${b}<br>${c}</span></li>`).join('');
+}
+
+let down = null, dragged = false;
+view.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, rz, rx }; dragged = false; });
+addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (Math.abs(dx) + Math.abs(dy) > 6) dragged = true;
+  if (!dragged) return;
+  rz = down.rz + dx * 0.35;
+  rx = Math.max(38, Math.min(74, down.rx - dy * 0.2));
+  place();
+});
+addEventListener('pointerup', () => { down = null; });
+addEventListener('pointercancel', () => { down = null; });
+scene.addEventListener('click', e => {
+  if (dragged) return;
+  const fl = e.target.closest('.fl[data-i]');
+  if (fl) { const i = +fl.dataset.i; select(sel === i ? null : i); }
+});
+nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+document.getElementById('left').addEventListener('click', () => { rz -= 30; place(); });
+document.getElementById('right').addEventListener('click', () => { rz += 30; place(); });
+document.getElementById('close').addEventListener('click', () => select(null));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') select(null);
+  if (e.key === 'ArrowUp') { e.preventDefault(); select(Math.min(TYP, (sel ?? -1) + 1)); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); select(Math.max(0, (sel ?? 1) - 1)); }
+});
+const ro = new ResizeObserver(size);
+ro.observe(view);
+size();
+select(sel);
+setTimeout(() => scene.classList.add('anim'), 100);
+}
+</script>
+</body>
+</html>

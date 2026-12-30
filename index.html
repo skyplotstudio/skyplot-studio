@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyplot Studio: layouts and 3D for developers</title>
+<meta name="description" content="Concept site layouts, master plans, apartment floor plates and clickable 3D tower views for builders and developers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1b24;--panel:#16262f;--ink:#eef2f4;--mute:#a7b6bf;--acc:#ff8a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;color-scheme:dark}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{padding:48px 0 28px}
+h1{font-size:clamp(34px,5.5vw,56px);line-height:1.05;margin:0 0 14px;font-weight:800}
+.lead{font-size:19px;color:var(--mute);max-width:60ch;margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--acc);color:#1a1006}
+.btn.alt{background:#223845;color:var(--ink);border:1px solid #33505f}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{padding:28px 0}
+h2{font-size:28px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border-radius:14px;overflow:hidden}
+.card img{width:100%;display:block;background:#fff}
+.card div{padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:19px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.what{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.what li{background:var(--panel);border-radius:12px;padding:16px}
+.what b{display:block;font-size:18px;margin-bottom:4px}
+.what span{color:var(--mute);font-size:15px}
+footer{padding:30px 0 48px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1>Skyplot Studio</h1>
+ <p class="lead">Concept site layouts, master plans, apartment floor plates and clickable 3D tower views for builders and developers in India, the Gulf and the US. Delivered in 5 working days.</p>
+ <div class="btns">
+  <a class="btn" href="tower-3d/">Open the 3D tower demo</a>
+  <a class="btn alt" href="samples/Skyplot_Studio_Samples.pdf">Download samples (PDF)</a>
+ </div>
+</header>
+
+<section>
+ <h2>Samples</h2>
+ <div class="grid">
+  <a class="card" href="samples/S-01_india_plotted_layout.png"><img src="samples/S-01_india_plotted_layout.png" alt="Plotted residential layout with 124 plots, roads, park and clubhouse" loading="lazy"><div><h3>Plotted development</h3><p>9.29 acres · 124 plots · area statement and plot schedule</p></div></a>
+  <a class="card" href="samples/S-02_us_subdivision_concept.png"><img src="samples/S-02_us_subdivision_concept.png" alt="Single-family subdivision concept with 71 lots and a detention pond" loading="lazy"><div><h3>Subdivision concept</h3><p>20 acres · 71 lots · buildable envelopes and land-use summary</p></div></a>
+  <a class="card" href="samples/S-03_apartment_typical_floor.png"><img src="samples/S-03_apartment_typical_floor.png" alt="Typical floor plan with two 3 BHK apartments around a lift core" loading="lazy"><div><h3>Tower typical floor</h3><p>2 × 3 BHK · 2,080 sq ft units · fully dimensioned</p></div></a>
+ </div>
+</section>
+
+<section>
+ <h2>What we do</h2>
+ <ul class="what">
+  <li><b>Site and master plans</b><span>Plot and road layouts, open space, amenities, with area statements that add up.</span></li>
+  <li><b>Floor plates</b><span>Typical floors and unit plans with room sizes, doors, windows and core.</span></li>
+  <li><b>Clickable 3D</b><span>Interactive tower models buyers can turn and open floor by floor.</span></li>
+  <li><b>Fast revisions</b><span>Two rounds of changes included in every job.</span></li>
+ </ul>
+</section>
+
+<footer>
+ <p>Divy Agrawal · Skyplot Studio · <a href="mailto:divyagrawal73@gmail.com">divyagrawal73@gmail.com</a></p>
+ <p>Concept-stage work. Permit or stamped drawings are prepared with a locally licensed professional.</p>
+</footer>
+</div>
+</body>
+</html>
